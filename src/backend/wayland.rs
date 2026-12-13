@@ -101,7 +101,12 @@ impl WaylandBackend {
 }
 
 impl Backend for WaylandBackend {
-    fn paste_text(&mut self, text: &str, html: Option<&str>) -> Result<super::PasteReceipt> {
+    fn paste_text(
+        &mut self,
+        text: &str,
+        html: Option<&str>,
+        shift: bool,
+    ) -> Result<super::PasteReceipt> {
         // Offer text/plain (+ text/html when supplied), like the Windows helper's
         // dual-format clipboard, then synthesize Ctrl+V.
         let receipt = self.clipboard_set_rich(text, html)?;
@@ -113,7 +118,9 @@ impl Backend for WaylandBackend {
         if let Some(rx) = &receipt {
             let _ = rx.try_recv();
         }
-        self.uinput.chord(v, &[ctrl])?;
+        let mods = [ctrl, keymap::flag_to_evdev("Shift").unwrap()];
+        self.uinput
+            .chord(v, if shift { &mods } else { &mods[..1] })?;
         Ok(receipt)
     }
 

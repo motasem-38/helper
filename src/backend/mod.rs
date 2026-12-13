@@ -53,7 +53,7 @@ pub struct RunningApp {
 
 pub trait Backend: Send {
     /// `PasteText`: return a read receipt when we own the clipboard in-process.
-    fn paste_text(&mut self, text: &str, html: Option<&str>) -> Result<PasteReceipt>;
+    fn paste_text(&mut self, text: &str, html: Option<&str>, shift: bool) -> Result<PasteReceipt>;
 
     /// `SimulateKeyPress`: `keycode` is a **Windows VK code** (see keymap.rs); `flags`
     /// are modifier names ("Control"/"Shift"/"Alt"/"Command").
@@ -175,8 +175,8 @@ struct Composed {
 }
 
 impl Backend for Composed {
-    fn paste_text(&mut self, text: &str, html: Option<&str>) -> Result<PasteReceipt> {
-        self.inner.paste_text(text, html)
+    fn paste_text(&mut self, text: &str, html: Option<&str>, shift: bool) -> Result<PasteReceipt> {
+        self.inner.paste_text(text, html, shift)
     }
 
     fn simulate_key_press(&mut self, keycode_vk: u32, flags: &[String]) -> Result<()> {

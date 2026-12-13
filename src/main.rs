@@ -161,8 +161,11 @@ fn handle_request(
         "PasteText" => {
             let text = payload.get("text").and_then(Value::as_str).unwrap_or("");
             let html = payload.get("htmlText").and_then(Value::as_str).filter(|s| !s.is_empty());
+            let app = be.get_active_app().unwrap_or_default();
+            let shift = matches!(app.bundle_id.as_str(), "org.kde.konsole" | "konsole")
+                || app.app_name.eq_ignore_ascii_case("konsole");
             let start = Instant::now();
-            let result = be.paste_text(text, html);
+            let result = be.paste_text(text, html, shift);
             report_paste(ipc, uuid, payload["pasteId"].as_str(), start, result);
         }
         "SimulateKeyPress" => {
